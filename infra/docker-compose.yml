@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  # Base de Datos Principal
+  postgres:
+    image: postgres:15-alpine
+    container_name: nexus_db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: omninexus
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Cache y Lock Distribuido
+  redis:
+    image: redis:7-alpine
+    container_name: nexus_cache
+    ports:
+      - "6379:6379"
+
+  # Sistema de Mensajería (Colas)
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: nexus_mq
+    ports:
+      - "5672:5672"   # Puerto de comunicación
+      - "15672:15672" # Dashboard visual
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+
+volumes:
+  postgres_data:
